@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="cozy" data-grid-style="lines">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayCraft — Customizable Daily Schedule Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn mobile-only" id="toggle-sidebar-btn" aria-label="Toggle workspace panel" title="Tasks & Stats">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <path d="M8 14h4v4H8z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">DayCraft</span>
+            <span class="brand-sub" id="day-summary-chip">0 blocks · 0h</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date Navigator -->
+      <div class="date-nav" aria-label="Date navigation">
+        <button type="button" class="icon-btn" id="prev-day-btn" title="Previous day (←)" aria-label="Previous day">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="today-btn" title="Jump to today (T)">Today</button>
+        <label class="date-picker-pill" title="Pick date">
+          <span class="date-label" id="active-date-label">Today</span>
+          <input type="date" id="date-picker" aria-label="Select date" />
+        </label>
+        <button type="button" class="icon-btn" id="next-day-btn" title="Next day (→)" aria-label="Next day">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Top Actions -->
+      <div class="topbar-actions">
+        <!-- Mini Focus Timer Pill -->
+        <div class="timer-pill" id="timer-pill" title="Focus Timer">
+          <span class="timer-dot" id="timer-dot"></span>
+          <span class="timer-readout tabular" id="timer-readout">25:00</span>
+          <span class="timer-task-label" id="timer-task-label">Focus</span>
+          <button type="button" class="icon-btn xs" id="timer-toggle-btn" aria-label="Start or pause focus timer" title="Start / Pause">▶</button>
+          <button type="button" class="icon-btn xs" id="timer-reset-btn" aria-label="Reset focus timer" title="Reset">↺</button>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="undo-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="open-templates-btn">Templates</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="open-export-btn">Export / Print</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="toggle-customizer-btn" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Customize</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="add-block-btn" title="Add time block (N)">+ Add Block</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace" id="workspace">
+      <!-- Left Rail: Inbox, Categories, Daily Stats -->
+      <aside class="left-rail" id="left-rail" aria-label="Tasks, categories, and stats">
+        <!-- Quick Task Inbox -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Task Inbox</h2>
+            <span class="badge" id="inbox-count">0</span>
+          </div>
+          <p class="panel-hint">Drag tasks onto the timeline or click + to auto-slot.</p>
+          <form class="inbox-form" id="inbox-form">
+            <input type="text" id="inbox-title-input" placeholder="Quick task to schedule..." maxlength="80" required />
+            <div class="inbox-form-row">
+              <select id="inbox-duration-select" aria-label="Task duration">
+                <option value="15">15m</option>
+                <option value="30" selected>30m</option>
+                <option value="45">45m</option>
+                <option value="60">1h</option>
+                <option value="90">1.5h</option>
+                <option value="120">2h</option>
+              </select>
+              <select id="inbox-category-select" aria-label="Task category"></select>
+              <button type="submit" class="btn btn-primary btn-xs">Add</button>
+            </div>
+          </form>
+          <ul class="inbox-list" id="inbox-list"></ul>
+        </section>
+
+        <!-- Categories Manager -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Categories</h2>
+            <button type="button" class="btn btn-ghost btn-xs" id="add-category-btn">+ New</button>
+          </div>
+          <ul class="category-list" id="category-list"></ul>
+        </section>
+
+        <!-- Daily Time Breakdown -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Daily Breakdown</h2>
+            <span class="tabular muted-sm" id="completion-rate-label">0% done</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="completion-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="category-breakdown" id="category-breakdown"></div>
+        </section>
+
+        <!-- Day Actions -->
+        <section class="panel-card compact-actions">
+          <button type="button" class="btn btn-ghost btn-xs" id="copy-next-day-btn" title="Copy today's blocks to tomorrow">Copy → Next Day</button>
+          <button type="button" class="btn btn-ghost btn-xs danger-text" id="clear-day-btn">Clear Day</button>
+        </section>
+      </aside>
+
+      <!-- Center Timeline Canvas -->
+      <main class="timeline-stage">
+        <div class="timeline-toolbar">
+          <div class="timeline-toolbar-left">
+            <span class="print-only-date" id="print-date-heading"></span>
+            <span class="chip" id="grid-info-chip">06:00 – 23:00 · 15m snap</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="jump-now-btn">Jump to Now</button>
+            <button type="button" class="btn btn-ghost btn-xs hidden" id="clear-filter-btn">Clear Category Filter</button>
+          </div>
+          <div class="timeline-toolbar-right">
+            <span class="hint-text">Drag empty space to create · Drag block to move · Drag edges to resize</span>
+          </div>
+        </div>
+
+        <div class="timeline-scroll" id="timeline-scroll">
+          <div class="timeline-board" id="timeline-board">
+            <div class="time-gutter" id="time-gutter" aria-hidden="true"></div>
+            <div class="grid-canvas" id="grid-canvas" role="region" aria-label="Daily schedule timeline">
+              <div class="grid-lines" id="grid-lines" aria-hidden="true"></div>
+              <div class="now-line hidden" id="now-line" aria-hidden="true">
+                <span class="now-badge" id="now-badge">Now</span>
+              </div>
+              <div class="drag-ghost hidden" id="drag-ghost" aria-hidden="true">
+                <span class="drag-ghost-time" id="drag-ghost-time"></span>
+              </div>
+              <div class="blocks-layer" id="blocks-layer"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Slide-over Customizer Drawer -->
+      <aside class="customizer-drawer hidden" id="customizer-drawer" aria-label="Schedule customization settings">
+        <div class="drawer-header">
+          <div>
+            <h2 class="panel-title">Customize Schedule</h2>
+            <p class="panel-hint">Changes apply &amp; save immediately</p>
+          </div>
+          <button type="button" class="icon-btn" id="close-customizer-btn" aria-label="Close customizer">✕</button>
+        </div>
+
+        <div class="drawer-body">
+          <!-- Theme -->
+          <div class="setting-group">
+            <label class="setting-label">Theme</label>
+            <div class="segmented" id="theme-segmented">
+              <button type="button" class="seg-btn" data-theme-val="light">Light</button>
+              <button type="button" class="seg-btn" data-theme-val="dark">Dark</button>
+              <button type="button" class="seg-btn" data-theme-val="system">Auto</button>
+            </div>
+          </div>
+
+          <!-- Accent Color -->
+          <div class="setting-group">
+            <label class="setting-label" for="accent-color-input">Accent Color</label>
+            <div class="swatch-row" id="accent-swatches">
+              <button type="button" class="swatch" data-color="#4f46e5" style="--sw:#4f46e5" aria-label="Indigo"></button>
+              <button type="button" class="swatch" data-color="#0ea5e9" style="--sw:#0ea5e9" aria-label="Sky"></button>
+              <button type="button" class="swatch" data-color="#10b981" style="--sw:#10b981" aria-label="Emerald"></button>
+              <button type="button" class="swatch" data-color="#f59e0b" style="--sw:#f59e0b" aria-label="Amber"></button>
+              <button type="button" class="swatch" data-color="#ec4899" style="--sw:#ec4899" aria-label="Pink"></button>
+              <button type="button" class="swatch" data-color="#8b5cf6" style="--sw:#8b5cf6" aria-label="Violet"></button>
+              <button type="button" class="swatch" data-color="#ef4444" style="--sw:#ef4444" aria-label="Coral"></button>
+              <input type="color" id="accent-color-input" class="color-picker-btn" title="Pick custom accent color" />
+            </div>
+          </div>
+
+          <!-- Clock & Snap -->
+          <div class="setting-grid-2">
+            <div class="setting-group">
+              <label class="setting-label">Clock Format</label>
+              <div class="segmented" id="clock-segmented">
+                <button type="button" class="seg-btn" data-clock-val="12h">12h</button>
+                <button type="button" class="seg-btn" data-clock-val="24h">24h</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label class="setting-label">Snap Grid</label>
+              <div class="segmented" id="snap-segmented">
+                <button type="button" class="seg-btn" data-snap-val="15">15m</button>
+                <button type="button" class="seg-btn" data-snap-val="30">30m</button>
+                <button type="button" class="seg-btn" data-snap-val="60">60m</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Density & Background Grid -->
+          <div class="setting-group">
+            <label class="setting-label">Timeline Density</label>
+            <div class="segmented" id="density-segmented">
+              <button type="button" class="seg-btn" data-density-val="compact">Compact</button>
+              <button type="button" class="seg-btn" data-density-val="cozy">Cozy</button>
+              <button type="button" class="seg-btn" data-density-val="spacious">Spacious</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Canvas Grid Style</label>
+            <div class="segmented" id="grid-style-segmented">
+              <button type="button" class="seg-btn" data-grid-val="lines">Lines</button>
+              <button type="button" class="seg-btn" data-grid-val="dots">Dots</button>
+              <button type="button" class="seg-btn" data-grid-val="minimal">Minimal</button>
+            </div>
+          </div>
+
+          <!-- Day Hours Range -->
+          <div class="setting-grid-2">
+            <div class="setting-group">
+              <label class="setting-label" for="day-start-select">Day Starts</label>
+              <select id="day-start-select"></select>
+            </div>
+            <div class="setting-group">
+              <label class="setting-label" for="day-end-select">Day Ends</label>
+              <select id="day-end-select"></select>
+            </div>
+          </div>
+
+          <!-- Behavior Toggles -->
+          <div class="setting-toggles">
+            <label class="switch-row">
+              <span>Show live "Now" indicator</span>
+              <input type="checkbox" id="toggle-now-line" />
+            </label>
+            <label class="switch-row">
+              <span>Dim completed blocks</span>
+              <input type="checkbox" id="toggle-dim-completed" />
+            </label>
+            <label class="switch-row">
+              <span>Timer completion chime</span>
+              <input type="checkbox" id="toggle-chime" />
+            </label>
+          </div>
+
+          <!-- Focus Timer Duration -->
+          <div class="setting-group">
+            <label class="setting-label" for="focus-default-min">Default Focus Timer (minutes)</label>
+            <input type="number" id="focus-default-min" min="5" max="180" step="5" value="25" />
+          </div>
+
+          <div class="drawer-footer">
+            <button type="button" class="btn btn-ghost btn-sm full-width" id="reset-settings-btn">Reset Appearance &amp; Grid Defaults</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Block Editor Modal -->
+  <dialog id="block-dialog" class="modal">
+    <form id="block-form" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2 id="block-modal-title">Edit Time Block</h2>
+        <button type="button" class="icon-btn" id="close-block-dialog-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <label for="block-title-input">Title</label>
+          <input type="text" id="block-title-input" placeholder="e.g., Deep Work: Project Design" maxlength="100" required />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="block-start-input">Start Time</label>
+            <input type="time" id="block-start-input" required />
+          </div>
+          <div class="field">
+            <label for="block-end-input">End Time <span class="muted-sm" id="block-duration-preview"></span></label>
+            <input type="time" id="block-end-input" required />
+          </div>
+        </div>
+
+        <div class="quick-durations">
+          <span class="muted-sm">Quick length:</span>
+          <button type="button" class="btn btn-ghost btn-xs" data-dur="15">15m</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-dur="30">30m</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-dur="45">45m</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-dur="60">1h</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-dur="90">1.5h</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-dur="120">2h</button>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="block-category-select">Category</label>
+            <select id="block-category-select"></select>
+          </div>
+          <div class="field">
+            <label for="block-priority-select">Priority</label>
+            <select id="block-priority-select">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="inline-check">
+            <input type="checkbox" id="block-custom-color-enabled" />
+            <span>Override category color for this block</span>
+            <input type="color" id="block-custom-color-input" value="#4f46e5" disabled />
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="block-notes-input">Notes</label>
+          <textarea id="block-notes-input" rows="2" placeholder="Goals, links, or reminders..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Sub-tasks Checklist</label>
+          <div class="subtask-add-row">
+            <input type="text" id="new-subtask-input" placeholder="Add a checklist item..." maxlength="80" />
+            <button type="button" class="btn btn-secondary btn-xs" id="add-subtask-btn">Add</button>
+          </div>
+          <ul class="subtask-list" id="modal-subtask-list"></ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button type="button" class="btn btn-ghost btn-sm danger-text hidden" id="delete-block-btn">Delete</button>
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="duplicate-block-btn">Duplicate</button>
+        </div>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancel-block-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Block</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Category Editor Modal -->
+  <dialog id="category-dialog" class="modal modal-sm">
+    <form id="category-form" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2 id="category-modal-title">New Category</h2>
+        <button type="button" class="icon-btn" id="close-category-dialog-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row-2">
+          <div class="field">
+            <label for="cat-icon-input">Icon / Emoji</label>
+            <input type="text" id="cat-icon-input" maxlength="4" value="📌" />
+          </div>
+          <div class="field">
+            <label for="cat-color-input">Color</label>
+            <input type="color" id="cat-color-input" value="#4f46e5" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cat-name-input">Category Name</label>
+          <input type="text" id="cat-name-input" placeholder="e.g., Study, Creative, Errands" maxlength="32" required />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm danger-text hidden" id="delete-category-btn">Delete</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancel-category-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Templates Modal -->
+  <dialog id="templates-dialog" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Day Templates</h2>
+        <button type="button" class="icon-btn" id="close-templates-dialog-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="save-template-form" class="template-save-box">
+          <input type="text" id="template-name-input" placeholder="Name current day as a template..." maxlength="48" required />
+          <button type="submit" class="btn btn-primary btn-sm">Save Current Day</button>
+        </form>
+
+        <div class="apply-mode-row">
+          <span class="muted-sm">When applying a template:</span>
+          <label class="radio-pill"><input type="radio" name="tpl-apply-mode" value="replace" checked /> Replace day</label>
+          <label class="radio-pill"><input type="radio" name="tpl-apply-mode" value="merge" /> Merge with existing</label>
+        </div>
+
+        <ul class="template-list" id="template-list"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Export & Backup Modal -->
+  <dialog id="export-dialog" class="modal modal-sm">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Export, Backup &amp; Print</h2>
+        <button type="button" class="icon-btn" id="close-export-dialog-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body export-options">
+        <button type="button" class="export-tile" id="print-schedule-btn">
+          <strong>Print / Save as PDF</strong>
+          <span>Clean agenda layout optimized for paper or PDF</span>
+        </button>
+        <button type="button" class="export-tile" id="export-ics-btn">
+          <strong>Export Day as .ics Calendar</strong>
+          <span>Import today's schedule into Google, Apple, or Outlook Calendar</span>
+        </button>
+        <button type="button" class="export-tile" id="export-json-btn">
+          <strong>Download Full JSON Backup</strong>
+          <span>Save all days, templates, categories, and settings</span>
+        </button>
+        <label class="export-tile file-tile">
+          <strong>Restore / Import JSON Backup</strong>
+          <span>Load a previously exported DayCraft backup file</span>
+          <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+        </label>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script defer src="js/state.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/timer.js"></script>
+  <script defer src="js/ics.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
